@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.os }} ${{ matrix.cxx }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            cxx: g++
+          - os: ubuntu-24.04
+            cxx: clang++
+          - os: macos-15
+            cxx: clang++
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compiler version
+        run: ${{ matrix.cxx }} --version
+      - name: Headers compile alone
+        run: sh scripts/check-headers.sh ${{ matrix.cxx }}
+      - name: Configure
+        run: cmake -S . -B out -DCMAKE_BUILD_TYPE=Release -DMILLRACE_WERROR=ON -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+      - name: Build
+        run: cmake --build out -j 4
+      - name: Test
+        run: ctest --test-dir out --output-on-failure
+      - name: JavaScript port against the committed C++ states
+        run: sh scripts/parity.sh
+      - name: JavaScript port against this build
+        run: sh scripts/parity.sh out/millrace
+      - name: This build writes the committed states bit for bit
+        run: sh scripts/parity.sh out/millrace --check
+      - name: Command-line smoke run
+        run: |
+          mkdir frames
+          ./out/millrace --scene obstacle --nx 64 --frames 5 --out frames --csv frames/metrics.csv
+          test -s frames/frame_0005.png
+          test "$(grep -c . frames/metrics.csv)" -eq 7
+          python3 scripts/check-png.py frames/frame_0005.png
+
+  sanitize:
+    name: ASan and UBSan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      UBSAN_OPTIONS: print_stacktrace=1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B out -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMILLRACE_WERROR=ON -DMILLRACE_SANITIZE=ON -DCMAKE_CXX_COMPILER=clang++
+      - name: Build
+        run: cmake --build out -j 4
+      - name: Test under ASan and UBSan
+        run: ctest --test-dir out --output-on-failure
+      - name: Command-line run under ASan and UBSan
+        run: |
+          mkdir frames
+          ./out/millrace --scene obstacle --method apic --nx 48 --frames 20 --out frames --every 10 --csv frames/metrics.csv --state frames/state.txt
+          ./out/millrace --scene disk --method flip --nx 32 --frames 5
+          ./out/millrace --scene taylor --method pic --nx 32 --frames 5

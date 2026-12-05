@@ -1,0 +1,81 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0f18;
+  --panel: #141b29;
+  --line: #27324a;
+  --text: #e6ecf7;
+  --dim: #9aa8c2;
+  --accent: #5db4ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Verdana, sans-serif;
+}
+main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+header h1 { margin: 0; font-size: 1.7rem; letter-spacing: 0.02em; }
+header p { margin: 4px 0 16px; color: var(--dim); }
+.stage {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #070a11;
+}
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  touch-action: none;
+  cursor: crosshair;
+}
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  align-items: end;
+}
+fieldset, .field, .buttons {
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+legend { padding: 0 6px; color: var(--dim); font-size: 0.85rem; }
+.methods { display: flex; gap: 14px; flex-wrap: wrap; }
+.methods label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.field { display: flex; flex-direction: column; gap: 6px; color: var(--dim); font-size: 0.85rem; }
+.field output { color: var(--text); }
+select, button {
+  font: inherit;
+  color: var(--text);
+  background: #1c2639;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 10px;
+  min-width: 0;
+  width: 100%;
+}
+input[type="range"] { width: 100%; margin: 0; min-width: 0; accent-color: var(--accent); }
+input[type="radio"] { margin: 0; accent-color: var(--accent); }
+.buttons { display: flex; gap: 8px; }
+button { cursor: pointer; }
+button:hover, select:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.field.disabled { opacity: 0.45; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.stats div { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.stats dt { color: var(--dim); font-size: 0.8rem; }
+.stats dd { margin: 0; font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+footer { margin-top: 18px; color: var(--dim); font-size: 0.9rem; }
+footer p { margin: 4px 0; }
+a { color: var(--accent); }

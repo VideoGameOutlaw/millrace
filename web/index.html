@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>millrace: PIC / FLIP / APIC liquid in the browser</title>
+<meta name="description" content="Interactive 2D liquid simulation: PIC, FLIP and APIC particle-grid transfers with a MIC(0) conjugate gradient pressure solve, running on the CPU.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>millrace</h1>
+    <p>Incompressible liquid on a staggered grid with PIC, FLIP and APIC particles. Drag in the tank to stir.</p>
+  </header>
+
+  <div class="stage">
+    <canvas id="tank" width="960" height="480" role="img" aria-label="Liquid simulation tank"></canvas>
+  </div>
+
+  <section class="controls" aria-label="Simulation controls">
+    <fieldset class="methods">
+      <legend>Transfer method</legend>
+      <label><input type="radio" name="method" value="0"> PIC</label>
+      <label><input type="radio" name="method" value="1" checked> FLIP</label>
+      <label><input type="radio" name="method" value="2"> APIC</label>
+    </fieldset>
+    <label class="field">Scene
+      <select id="scene">
+        <option value="dam">Dam break</option>
+        <option value="obstacle">Dam break with a post</option>
+        <option value="double">Two columns</option>
+        <option value="drop">Falling drop</option>
+      </select>
+    </label>
+    <label class="field">Grid
+      <select id="grid">
+        <option value="64">64 x 32</option>
+        <option value="96" selected>96 x 48</option>
+        <option value="128">128 x 64</option>
+      </select>
+    </label>
+    <div class="field" id="blend-field">
+      <span>FLIP share <output id="blend-value" for="blend">0.95</output></span>
+      <input id="blend" type="range" min="0" max="1" step="0.01" value="0.95" aria-label="FLIP share">
+    </div>
+    <div class="buttons">
+      <button id="pause" type="button">Pause</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+  </section>
+
+  <dl class="stats" aria-label="Live measurements">
+    <div><dt>Particles</dt><dd id="s-particles">0</dd></div>
+    <div><dt>Time</dt><dd id="s-time">0.00 s</dd></div>
+    <div><dt>Step cost</dt><dd id="s-ms">0.0 ms</dd></div>
+    <div><dt>PCG iterations</dt><dd id="s-pcg">0</dd></div>
+    <div><dt>Kinetic energy</dt><dd id="s-energy">0.000</dd></div>
+    <div><dt>Divergence</dt><dd id="s-div">0</dd></div>
+  </dl>
+
+  <footer>
+    <p>The page runs a JavaScript port of the C++ solver. On fixed scenarios the two agree to the last bit; the repository test compares every particle.</p>
+    <p><a href="https://github.com/VideoGameOutlaw/millrace">Source on GitHub</a></p>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

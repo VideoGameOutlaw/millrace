@@ -1,0 +1,5 @@
+/out/
+/web/dist/
+node_modules/
+*.ppm
+frames/
